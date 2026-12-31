@@ -34,7 +34,9 @@ CI (`.github/workflows/ci.yml`) runs lint, unit tests, e2e tests and build. It h
 
 ## Current state and gotchas
 
-- The API is still the Nest starter (`AppController` / `AppService`). PostgreSQL and Redis run in Compose, but no code connects to them yet and no database or Redis client is installed.
+- The API is still the Nest starter (`AppController` / `AppService`). PostgreSQL and Redis run in Compose. Nothing uses Redis yet and no Redis client is installed.
+- `apps/api/src/database/` registers Drizzle through the official `@nestjs/drizzle`; inject it with `@InjectDrizzle()`. Pool settings live in `pool.config.ts`. There are no tables or migrations yet. Connections open lazily, so the app starts even when PostgreSQL is down. Inside `db.transaction()`, use only `tx`: using `db` there takes a second connection and can deadlock the pool.
+- `apps/api/experiments/` holds standalone measurement scripts (not built, linted or run in CI). `pnpm exp:pool [max] [timeoutMs]` reproduces pool exhaustion.
 - `apps/api/.env` is loaded only by Node's `--env-file` flag in the `start*` scripts; `ConfigModule` has `ignoreEnvFile: true` so there is a single loader. `start`, `start:dev` and `start:debug` fail if the file is missing (copy `.env.example`); `start:prod` treats it as optional. Real environment variables win over the file.
 - Every environment variable is declared in `apps/api/src/config/env.schema.ts` (Zod), and the app refuses to start when validation fails. Read values through `ConfigService<Env, true>`, not `process.env`. Vitest does not load `.env`: e2e defaults live in `vitest.config.e2e.ts`.
 - PostgreSQL is published on host port **5433**, not 5432. Redis uses the default 6379.
