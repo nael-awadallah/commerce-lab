@@ -14,6 +14,20 @@ jobs:
   api:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      # Same version, credentials and port as docker-compose.yml, so the e2e
+      # defaults in vitest.config.e2e.ts work here unchanged.
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: commerce
+          POSTGRES_PASSWORD: commerce
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U commerce"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
     defaults:
       run:
         working-directory: apps/api
