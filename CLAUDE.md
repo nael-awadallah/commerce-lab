@@ -35,6 +35,7 @@ CI (`.github/workflows/ci.yml`) runs lint, unit tests, e2e tests and build. It h
 ## Current state and gotchas
 
 - The API is still the Nest starter (`AppController` / `AppService`). PostgreSQL and Redis run in Compose, but no code connects to them yet and no database or Redis client is installed.
-- `apps/api/.env` is loaded by Node's `--env-file` flag in the `start*` scripts, not by `@nestjs/config`. `start`, `start:dev` and `start:debug` fail if the file is missing (copy `.env.example`); `start:prod` treats it as optional. Real environment variables win over the file. Vitest does not load it, so tests that need `DATABASE_URL` or `REDIS_URL` must get them another way.
+- `apps/api/.env` is loaded only by Node's `--env-file` flag in the `start*` scripts; `ConfigModule` has `ignoreEnvFile: true` so there is a single loader. `start`, `start:dev` and `start:debug` fail if the file is missing (copy `.env.example`); `start:prod` treats it as optional. Real environment variables win over the file.
+- Every environment variable is declared in `apps/api/src/config/env.schema.ts` (Zod), and the app refuses to start when validation fails. Read values through `ConfigService<Env, true>`, not `process.env`. Vitest does not load `.env`: e2e defaults live in `vitest.config.e2e.ts`.
 - PostgreSQL is published on host port **5433**, not 5432. Redis uses the default 6379.
 - `@nestjs/observe` was removed on purpose. The bundled NestJS skills in `apps/api/.claude/skills` still recommend it; do not add it back unless asked.
