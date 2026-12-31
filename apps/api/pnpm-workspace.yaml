@@ -1,0 +1,3 @@
+allowBuilds:
+  # The install script is only an optimization; the binary ships as a package.
+  esbuild: false

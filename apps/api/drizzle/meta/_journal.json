@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798753918040,
+      "tag": "0000_create_products_and_inventory",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798754499396,
+      "tag": "0001_create_orders",
+      "breakpoints": true
+    }
+  ]
+}
