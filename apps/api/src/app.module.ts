@@ -5,6 +5,7 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { envSchema } from './config/env.schema.js';
 import { DatabaseModule } from './database/database.module.js';
+import { OrdersModule } from './orders/orders.module.js';
 import { ProductsModule } from './products/products.module.js';
 
 @Module({
@@ -16,6 +17,7 @@ import { ProductsModule } from './products/products.module.js';
       validationSchema: envSchema,
     }),
     DatabaseModule,
+    OrdersModule,
     ProductsModule,
   ],
   controllers: [AppController],
