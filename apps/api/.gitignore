@@ -1,0 +1,10 @@
+node_modules/
+.env
+dist/
+*.tsbuildinfo
+coverage/
+*.log
+.DS_Store
+
+# allow env template
+!.env.example

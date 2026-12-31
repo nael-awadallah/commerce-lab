@@ -1,0 +1,40 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+CommerceLab is a learning lab: a small e-commerce backend used to reproduce real production problems (race conditions, slow queries, failures under load), measure them, fix them, and document the decision. The before/after evidence is part of the deliverable, not just the fix:
+
+- `docs/learning-log.md`: one row per concept, with the problem, the measurement before, the fix and the measurement after.
+- `docs/adr/`: one ADR per technical choice, copied from `000-template.md`.
+
+## Layout
+
+There is no root `package.json` or pnpm workspace. The only app is `apps/api` (NestJS 12), and every pnpm command runs from there. `apps/api/AGENTS.md` (imported by `apps/api/CLAUDE.md`) holds the NestJS conventions: ESM imports ending in `.js`, Vitest rather than Jest, and which first-party `@nestjs/*` package to use for each need. Read it before adding a dependency.
+
+## Commands
+
+From the repo root, `docker compose up -d` starts PostgreSQL 17 and Redis 7. From `apps/api`:
+
+```bash
+cp .env.example .env            # first time only; start:dev needs it
+pnpm install
+pnpm start:dev                  # watch mode, http://localhost:3000
+pnpm lint                       # oxlint, type-aware (not ESLint)
+pnpm test                       # unit tests: **/*.spec.ts
+pnpm test:e2e                   # e2e tests: **/*.e2e-spec.ts, separate Vitest config
+pnpm build                      # compile to dist/
+
+pnpm vitest run src/app.controller.spec.ts -t "Hello World"                       # single unit test
+pnpm vitest run --config ./vitest.config.e2e.ts test/app.e2e-spec.ts              # single e2e file
+```
+
+CI (`.github/workflows/ci.yml`) runs lint, unit tests, e2e tests and build. It has no PostgreSQL or Redis services yet, so add them there once an e2e test needs one.
+
+## Current state and gotchas
+
+- The API is still the Nest starter (`AppController` / `AppService`). PostgreSQL and Redis run in Compose, but no code connects to them yet and no database or Redis client is installed.
+- `apps/api/.env` is loaded by Node's `--env-file` flag in the `start*` scripts, not by `@nestjs/config`. `start`, `start:dev` and `start:debug` fail if the file is missing (copy `.env.example`); `start:prod` treats it as optional. Real environment variables win over the file. Vitest does not load it, so tests that need `DATABASE_URL` or `REDIS_URL` must get them another way.
+- PostgreSQL is published on host port **5433**, not 5432. Redis uses the default 6379.
+- `@nestjs/observe` was removed on purpose. The bundled NestJS skills in `apps/api/.claude/skills` still recommend it; do not add it back unless asked.
